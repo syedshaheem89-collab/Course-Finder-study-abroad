@@ -38,7 +38,9 @@ import { useTheme } from '@/components/theme-provider';
 type AdminTab = 'overview' | 'leads' | 'analytics' | 'priority' | 'rules' | 'ingestion' | 'courses' | 'security';
 
 function AdminDashboardContent() {
-  const { theme } = useTheme();
+  const { theme, requireStudentLeadGate, setRequireStudentLeadGate } = useTheme();
+  const [togglingGate, setTogglingGate] = useState(false);
+  const [gateSavedState, setGateSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -155,6 +157,73 @@ function AdminDashboardContent() {
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
         <section id="overview" className="space-y-6">
+          {/* Student Mobile / Lead Gate Toggle Card */}
+          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/10 p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  Student Mobile / Login Gate
+                </h2>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    requireStudentLeadGate
+                      ? 'bg-[#EAF3FF] dark:bg-[#2997FF]/15 text-[#0066CC] dark:text-[#2997FF]'
+                      : 'bg-[#E8F8EE] dark:bg-[#34C759]/15 text-[#1D7A39] dark:text-[#34C759]'
+                  }`}
+                >
+                  {requireStudentLeadGate ? 'Currently ON' : 'Currently OFF (Open Access)'}
+                </span>
+                {gateSavedState === 'saved' && (
+                  <span className="text-[11px] font-medium text-[#1D7A39] dark:text-[#34C759]">
+                    · Saved
+                  </span>
+                )}
+                {gateSavedState === 'error' && (
+                  <span className="text-[11px] font-medium text-[#FF3B30]">
+                    · Save failed
+                  </span>
+                )}
+              </div>
+              <p className="text-[12px] text-[#6E6E73] dark:text-[#A1A1A6]">
+                {requireStudentLeadGate
+                  ? 'Visitors clicking courses from your website must enter their name, mobile/WhatsApp number, and city before opening full programme details or exports.'
+                  : 'Students clicking courses from your website can view full details, compare options, and export shortlists directly without entering a mobile number.'}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-[12px] font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+                {requireStudentLeadGate ? 'ON' : 'OFF'}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={requireStudentLeadGate}
+                aria-label="Toggle student mobile gate"
+                disabled={togglingGate}
+                onClick={async () => {
+                  if (togglingGate) return;
+                  setTogglingGate(true);
+                  const ok = await setRequireStudentLeadGate(!requireStudentLeadGate);
+                  setGateSavedState(ok ? 'saved' : 'error');
+                  setTimeout(() => setGateSavedState('idle'), 3000);
+                  setTogglingGate(false);
+                }}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                  requireStudentLeadGate
+                    ? 'bg-[#0071E3]'
+                    : 'bg-[#D2D2D7] dark:bg-[#48484A]'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    requireStudentLeadGate ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/10 p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none">
               <div className="flex items-center justify-between">

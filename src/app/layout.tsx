@@ -84,25 +84,33 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const organizationJsonLd = {
+  const organizationJsonLd: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: DEFAULT_BRAND_NAME,
     alternateName: 'Orbis — The Global Course Finder',
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
-    email: BRAND_CONTACT.email,
-    telephone: '+91-9605272725',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: BRAND_CONTACT.address,
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+91-9605272725',
-      email: BRAND_CONTACT.email,
-      contactType: 'admissions support',
-    },
+    ...(BRAND_CONTACT.email ? { email: BRAND_CONTACT.email } : {}),
+    ...(BRAND_CONTACT.phoneRaw ? { telephone: BRAND_CONTACT.phoneRaw } : {}),
+    ...(BRAND_CONTACT.address
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: BRAND_CONTACT.address,
+          },
+        }
+      : {}),
+    ...(BRAND_CONTACT.phoneRaw || BRAND_CONTACT.email
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            ...(BRAND_CONTACT.phoneRaw ? { telephone: BRAND_CONTACT.phoneRaw } : {}),
+            ...(BRAND_CONTACT.email ? { email: BRAND_CONTACT.email } : {}),
+            contactType: 'admissions support',
+          },
+        }
+      : {}),
     description:
       'Orbis — The Global Course Finder. International higher-education directory and eligibility matching platform covering Public and Private universities, tuition in EUR/INR, MOI policies, and 2026 post-study stay-back rules.',
   };

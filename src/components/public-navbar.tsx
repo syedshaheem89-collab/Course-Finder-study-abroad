@@ -434,31 +434,41 @@ export default function PublicNavbar() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-2 text-[12px] text-[#6E6E73] dark:text-[#A1A1A6]">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#86868B] block">
-              Office &amp; Direct Support
-            </span>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[#1D1D1F] dark:text-[#F5F5F7]">
-                <MapPin className="w-3.5 h-3.5 text-[#0066CC] dark:text-[#2997FF]" />
-                {BRAND_CONTACT.address}
+          {(BRAND_CONTACT.address ||
+            BRAND_CONTACT.phoneDisplay ||
+            BRAND_CONTACT.email) && (
+            <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-2 text-[12px] text-[#6E6E73] dark:text-[#A1A1A6]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#86868B] block">
+                Office &amp; Direct Support
               </span>
-              <a
-                href={BRAND_CONTACT.phoneHref}
-                className="inline-flex items-center gap-1.5 hover:text-[#0066CC] dark:hover:text-[#2997FF]"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                {BRAND_CONTACT.phoneDisplay}
-              </a>
-              <a
-                href={`mailto:${BRAND_CONTACT.email}`}
-                className="inline-flex items-center gap-1.5 hover:text-[#0066CC] dark:hover:text-[#2997FF]"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                {BRAND_CONTACT.email}
-              </a>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                {BRAND_CONTACT.address && (
+                  <span className="inline-flex items-center gap-1.5 text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    <MapPin className="w-3.5 h-3.5 text-[#0066CC] dark:text-[#2997FF]" />
+                    {BRAND_CONTACT.address}
+                  </span>
+                )}
+                {BRAND_CONTACT.phoneHref && BRAND_CONTACT.phoneDisplay && (
+                  <a
+                    href={BRAND_CONTACT.phoneHref}
+                    className="inline-flex items-center gap-1.5 hover:text-[#0066CC] dark:hover:text-[#2997FF]"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    {BRAND_CONTACT.phoneDisplay}
+                  </a>
+                )}
+                {BRAND_CONTACT.email && (
+                  <a
+                    href={`mailto:${BRAND_CONTACT.email}`}
+                    className="inline-flex items-center gap-1.5 hover:text-[#0066CC] dark:hover:text-[#2997FF]"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    {BRAND_CONTACT.email}
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="pt-4 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between">
             {staffState.isStaff && !staffState.isAdmin ? (

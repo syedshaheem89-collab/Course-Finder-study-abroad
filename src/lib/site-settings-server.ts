@@ -10,6 +10,7 @@ export const DEFAULT_BRAND_NAME = 'Orbis';
 export interface SiteSettingsData {
   brandName: string;
   priorityUniversities: PriorityUniversityRule[];
+  requireStudentLeadGate: boolean;
 }
 
 interface CachedSiteSettings {
@@ -53,10 +54,13 @@ export async function getSiteSettingsServer(forceFresh = false): Promise<SiteSet
         : DEFAULT_BRAND_NAME;
 
     const priorityUniversities = sanitizePriorityRules(bp.priority_universities);
+    const requireStudentLeadGate =
+      typeof bp.require_student_lead_gate === 'boolean' ? bp.require_student_lead_gate : false;
 
     const result: SiteSettingsData = {
       brandName: savedBrand,
       priorityUniversities,
+      requireStudentLeadGate,
     };
 
     globalForSiteSettings.__gcSiteSettingsCache = {
@@ -69,6 +73,7 @@ export async function getSiteSettingsServer(forceFresh = false): Promise<SiteSet
     return {
       brandName: DEFAULT_BRAND_NAME,
       priorityUniversities: [],
+      requireStudentLeadGate: false,
     };
   }
 }

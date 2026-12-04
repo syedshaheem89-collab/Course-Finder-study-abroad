@@ -118,10 +118,27 @@ function SidebarNavLinks() {
 }
 
 export default function AdminSidebar({ adminUser, onLogout }: AdminSidebarProps) {
-  const { theme, toggleTheme, brandName, setBrandName } = useTheme();
+  const {
+    theme,
+    toggleTheme,
+    brandName,
+    setBrandName,
+    requireStudentLeadGate,
+    setRequireStudentLeadGate,
+  } = useTheme();
   const [isEditingBrand, setIsEditingBrand] = useState<boolean>(false);
   const [tempBrand, setTempBrand] = useState<string>(brandName);
+  const [togglingGate, setTogglingGate] = useState<boolean>(false);
   const [savedToast, setSavedToast] = useState<'idle' | 'saved' | 'error'>('idle');
+
+  const handleToggleLeadGate = async () => {
+    if (togglingGate) return;
+    setTogglingGate(true);
+    const ok = await setRequireStudentLeadGate(!requireStudentLeadGate);
+    setSavedToast(ok ? 'saved' : 'error');
+    setTimeout(() => setSavedToast('idle'), 3000);
+    setTogglingGate(false);
+  };
 
   const initials =
     (adminUser?.name || 'AD')
@@ -216,8 +233,52 @@ export default function AdminSidebar({ adminUser, onLogout }: AdminSidebarProps)
           <SidebarNavLinks />
         </Suspense>
 
+        {/* Student Lead Gate Quick Toggle */}
+        <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-2">
+          <div className="p-2.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">
+                Student Lead Gate
+              </span>
+              <span
+                className={`text-[10px] font-medium block ${
+                  requireStudentLeadGate
+                    ? 'text-[#0066CC] dark:text-[#2997FF]'
+                    : 'text-[#1D7A39] dark:text-[#34C759]'
+                }`}
+              >
+                {requireStudentLeadGate ? 'ON · Mobile No. Req.' : 'OFF · Open Access'}
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={requireStudentLeadGate}
+              aria-label="Toggle student mobile lead gate"
+              disabled={togglingGate}
+              onClick={handleToggleLeadGate}
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                requireStudentLeadGate
+                  ? 'bg-[#0071E3]'
+                  : 'bg-[#D2D2D7] dark:bg-[#48484A]'
+              }`}
+              title={
+                requireStudentLeadGate
+                  ? 'Click to turn OFF student login/mobile gate'
+                  : 'Click to turn ON student login/mobile gate'
+              }
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                  requireStudentLeadGate ? 'translate-x-4' : 'translate-x-0.5'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
         {/* Public Website Direct Link */}
-        <div className="pt-3 border-t border-black/[0.06] dark:border-white/10">
+        <div className="pt-1">
           <Link
             href="/"
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#0071E3] dark:text-[#2997FF] hover:bg-[#0071E3]/10 transition-colors"

@@ -91,6 +91,7 @@ import {
   UniversitySector,
 } from '@/lib/university-classification';
 import PublicLeadGate, { loadSavedLeadProfile } from '@/components/public-lead-gate';
+import { useTheme } from '@/components/theme-provider';
 import { setStaffAnalyticsBypass, trackAnalyticsEvent } from '@/lib/analytics-tracker';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -208,6 +209,7 @@ function CoursesResultsContent() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [staffName, setStaffName] = useState('');
+  const { requireStudentLeadGate } = useTheme();
   const [adminAuthChecked, setAdminAuthChecked] = useState(false);
   const [hasRegisteredLead, setHasRegisteredLead] = useState(false);
   const [showLeadGate, setShowLeadGate] = useState(false);
@@ -219,6 +221,12 @@ function CoursesResultsContent() {
     | null
   >(null);
   const lastTrackedSearchRef = useRef('');
+
+  useEffect(() => {
+    if (!requireStudentLeadGate) {
+      setShowLeadGate(false);
+    }
+  }, [requireStudentLeadGate]);
 
   useEffect(() => {
     setHasRegisteredLead(Boolean(loadSavedLeadProfile()));
@@ -236,9 +244,9 @@ function CoursesResultsContent() {
       .finally(() => setAdminAuthChecked(true));
   }, []);
 
-  // Gentle auto-prompt for public visitors after 6s (once per browser session)
+  // Gentle auto-prompt for public visitors after 6s (once per browser session) when enabled by Admin
   useEffect(() => {
-    if (!adminAuthChecked || isStaff || hasRegisteredLead || loading) return;
+    if (!requireStudentLeadGate || !adminAuthChecked || isStaff || hasRegisteredLead || loading) return;
     try {
       if (sessionStorage.getItem('gc_gate_prompted')) return;
     } catch {
@@ -255,7 +263,7 @@ function CoursesResultsContent() {
       setShowLeadGate(true);
     }, 6000);
     return () => clearTimeout(timer);
-  }, [adminAuthChecked, isStaff, hasRegisteredLead, loading]);
+  }, [requireStudentLeadGate, adminAuthChecked, isStaff, hasRegisteredLead, loading]);
 
   useEffect(() => {
     if (!discoveringAi) return;
@@ -1206,7 +1214,7 @@ function CoursesResultsContent() {
   };
 
   const handleSelectCourse = async (course: Course & { matchScore?: number }) => {
-    if (!isStaff && !hasRegisteredLead) {
+    if (requireStudentLeadGate && !isStaff && !hasRegisteredLead) {
       setPendingAction({ type: 'course', course });
       setLeadGateHard(true);
       setShowLeadGate(true);
@@ -1382,7 +1390,7 @@ function CoursesResultsContent() {
 
   const handleExportExcel = async () => {
     if (filteredCourses.length === 0 || exportingExcel) return;
-    if (!isStaff && !hasRegisteredLead) {
+    if (requireStudentLeadGate && !isStaff && !hasRegisteredLead) {
       setPendingAction({ type: 'export' });
       setLeadGateHard(true);
       setShowLeadGate(true);
@@ -1392,7 +1400,7 @@ function CoursesResultsContent() {
   };
 
   const handleOpenCompare = () => {
-    if (!isStaff && !hasRegisteredLead) {
+    if (requireStudentLeadGate && !isStaff && !hasRegisteredLead) {
       setPendingAction({ type: 'compare' });
       setLeadGateHard(true);
       setShowLeadGate(true);
@@ -4471,7 +4479,7 @@ function CoursesResultsContent() {
       ) : null}
 
       <PublicLeadGate
-        isOpen={showLeadGate}
+        isOpen={requireStudentLeadGate && showLeadGate}
         isHardGate={leadGateHard}
         defaultCountry={selectedCountry}
         searchContext={[selectedCountry, searchQuery, selectedTypes.join(', ')].filter(Boolean).join(' · ')}

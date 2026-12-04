@@ -9,6 +9,8 @@ interface ThemeContextType {
   toggleTheme: () => void;
   brandName: string;
   setBrandName: (name: string) => Promise<boolean>;
+  requireStudentLeadGate: boolean;
+  setRequireStudentLeadGate: (enabled: boolean) => Promise<boolean>;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
@@ -16,11 +18,14 @@ const ThemeContext = createContext<ThemeContextType>({
   toggleTheme: () => {},
   brandName: 'Orbis',
   setBrandName: async () => false,
+  requireStudentLeadGate: false,
+  setRequireStudentLeadGate: async () => false,
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const [brandName, setBrandNameState] = useState<string>('Orbis');
+  const [requireStudentLeadGate, setRequireStudentLeadGateState] = useState<boolean>(false);
 
   const syncBrandInTitle = (brand: string) => {
     if (typeof document === 'undefined' || !brand) return;
@@ -71,6 +76,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem('study_abroad_brand_name_v2', globalBrand);
           syncBrandInTitle(globalBrand);
         }
+        if (d?.success && typeof d.requireStudentLeadGate === 'boolean') {
+          setRequireStudentLeadGateState(d.requireStudentLeadGate);
+        }
       })
       .catch(() => {});
   }, []);
@@ -101,8 +109,41 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setRequireStudentLeadGate = async (enabled: boolean): Promise<boolean> => {
+    const prev = requireStudentLeadGate;
+    setRequireStudentLeadGateState(enabled);
+    try {
+      const res = await fetch('/api/site-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requireStudentLeadGate: enabled }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success) {
+        if (typeof data.requireStudentLeadGate === 'boolean') {
+          setRequireStudentLeadGateState(data.requireStudentLeadGate);
+        }
+        return true;
+      }
+      setRequireStudentLeadGateState(prev);
+      return false;
+    } catch {
+      setRequireStudentLeadGateState(prev);
+      return false;
+    }
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, brandName, setBrandName }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        toggleTheme,
+        brandName,
+        setBrandName,
+        requireStudentLeadGate,
+        setRequireStudentLeadGate,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

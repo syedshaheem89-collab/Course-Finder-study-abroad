@@ -20,6 +20,7 @@ export async function GET() {
         success: true,
         brandName: settings.brandName,
         priorityUniversities: settings.priorityUniversities,
+        requireStudentLeadGate: settings.requireStudentLeadGate,
       },
       {
         headers: {
@@ -33,6 +34,7 @@ export async function GET() {
         success: true,
         brandName: DEFAULT_BRAND_NAME,
         priorityUniversities: [],
+        requireStudentLeadGate: false,
       },
       {
         headers: {
@@ -74,6 +76,17 @@ export async function POST(req: NextRequest) {
       nextPriority = sanitizePriorityRules(body.priorityUniversities);
     }
 
+    let nextLeadGate = existing.requireStudentLeadGate;
+    if (body.requireStudentLeadGate !== undefined) {
+      if (typeof body.requireStudentLeadGate !== 'boolean') {
+        return NextResponse.json(
+          { success: false, error: 'requireStudentLeadGate must be a boolean.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store, private' } }
+        );
+      }
+      nextLeadGate = body.requireStudentLeadGate;
+    }
+
     const supabase = createServerSupabaseClient();
 
     await supabase.from('inquiries').delete().eq('email', SETTINGS_EMAIL);
@@ -85,6 +98,7 @@ export async function POST(req: NextRequest) {
       background_profile: {
         brand_name: nextBrand,
         priority_universities: nextPriority,
+        require_student_lead_gate: nextLeadGate,
         updated_by: auth.session.email,
         updated_at: new Date().toISOString(),
       },
@@ -102,7 +116,9 @@ export async function POST(req: NextRequest) {
 
     await logSecurityEvent({
       event:
-        body.priorityUniversities !== undefined && body.brandName === undefined
+        body.priorityUniversities !== undefined &&
+        body.brandName === undefined &&
+        body.requireStudentLeadGate === undefined
           ? 'PRIORITY_UNIVERSITIES_UPDATED'
           : 'SITE_SETTINGS_UPDATED',
       severity: 'INFO',
@@ -113,6 +129,7 @@ export async function POST(req: NextRequest) {
       details: {
         brandName: nextBrand,
         priorityCount: nextPriority.length,
+        requireStudentLeadGate: nextLeadGate,
       },
     });
 
@@ -121,6 +138,7 @@ export async function POST(req: NextRequest) {
         success: true,
         brandName: nextBrand,
         priorityUniversities: nextPriority,
+        requireStudentLeadGate: nextLeadGate,
       },
       { headers: { 'Cache-Control': 'no-store, private' } }
     );

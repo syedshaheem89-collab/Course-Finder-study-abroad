@@ -7,14 +7,21 @@ export const SITE_URL = (
 export const DEFAULT_BRAND_NAME = 'Orbis';
 export const BRAND_TAGLINE = 'The Global Course Finder';
 
-export const BRAND_CONTACT = {
-  email: 'shaheemtp08@gmail.com',
-  phoneDisplay: '+91 96052 72725',
-  phoneRaw: '9605272725',
-  phoneHref: 'tel:+919605272725',
-  whatsappHref: 'https://wa.me/919605272725',
-  address: 'Hilite Business Park',
-} as const;
+export const BRAND_CONTACT: {
+  email: string;
+  phoneDisplay: string;
+  phoneRaw: string;
+  phoneHref: string;
+  whatsappHref: string;
+  address: string;
+} = {
+  email: '',
+  phoneDisplay: '',
+  phoneRaw: '',
+  phoneHref: '',
+  whatsappHref: '',
+  address: '',
+};
 
 export interface DestinationFaq {
   question: string;
