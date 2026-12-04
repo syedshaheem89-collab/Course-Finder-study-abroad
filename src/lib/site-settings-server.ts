@@ -6,11 +6,14 @@ import {
 
 export const SETTINGS_EMAIL = '__site_settings__';
 export const DEFAULT_BRAND_NAME = 'Orbis';
+export type SiteThemeOption = 'light' | 'dark' | 'sterling';
+export const DEFAULT_SITE_THEME: SiteThemeOption = 'sterling';
 
 export interface SiteSettingsData {
   brandName: string;
   priorityUniversities: PriorityUniversityRule[];
   requireStudentLeadGate: boolean;
+  defaultTheme: SiteThemeOption;
 }
 
 interface CachedSiteSettings {
@@ -56,11 +59,16 @@ export async function getSiteSettingsServer(forceFresh = false): Promise<SiteSet
     const priorityUniversities = sanitizePriorityRules(bp.priority_universities);
     const requireStudentLeadGate =
       typeof bp.require_student_lead_gate === 'boolean' ? bp.require_student_lead_gate : false;
+    const defaultTheme: SiteThemeOption =
+      bp.default_theme === 'light' || bp.default_theme === 'dark' || bp.default_theme === 'sterling'
+        ? bp.default_theme
+        : DEFAULT_SITE_THEME;
 
     const result: SiteSettingsData = {
       brandName: savedBrand,
       priorityUniversities,
       requireStudentLeadGate,
+      defaultTheme,
     };
 
     globalForSiteSettings.__gcSiteSettingsCache = {
@@ -74,6 +82,7 @@ export async function getSiteSettingsServer(forceFresh = false): Promise<SiteSet
       brandName: DEFAULT_BRAND_NAME,
       priorityUniversities: [],
       requireStudentLeadGate: false,
+      defaultTheme: DEFAULT_SITE_THEME,
     };
   }
 }

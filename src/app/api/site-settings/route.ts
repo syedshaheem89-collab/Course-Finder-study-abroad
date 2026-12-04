@@ -5,6 +5,7 @@ import { logSecurityEvent } from '@/lib/security/audit';
 import { getClientIp } from '@/lib/security/rate-limit';
 import {
   DEFAULT_BRAND_NAME,
+  DEFAULT_SITE_THEME,
   SETTINGS_EMAIL,
   getSiteSettingsServer,
   invalidateSiteSettingsCache,
@@ -21,6 +22,7 @@ export async function GET() {
         brandName: settings.brandName,
         priorityUniversities: settings.priorityUniversities,
         requireStudentLeadGate: settings.requireStudentLeadGate,
+        defaultTheme: settings.defaultTheme,
       },
       {
         headers: {
@@ -35,6 +37,7 @@ export async function GET() {
         brandName: DEFAULT_BRAND_NAME,
         priorityUniversities: [],
         requireStudentLeadGate: false,
+        defaultTheme: DEFAULT_SITE_THEME,
       },
       {
         headers: {
@@ -87,6 +90,21 @@ export async function POST(req: NextRequest) {
       nextLeadGate = body.requireStudentLeadGate;
     }
 
+    let nextDefaultTheme = existing.defaultTheme;
+    if (body.defaultTheme !== undefined) {
+      if (
+        body.defaultTheme !== 'light' &&
+        body.defaultTheme !== 'dark' &&
+        body.defaultTheme !== 'sterling'
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'defaultTheme must be light, dark, or sterling.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store, private' } }
+        );
+      }
+      nextDefaultTheme = body.defaultTheme;
+    }
+
     const supabase = createServerSupabaseClient();
 
     await supabase.from('inquiries').delete().eq('email', SETTINGS_EMAIL);
@@ -99,6 +117,7 @@ export async function POST(req: NextRequest) {
         brand_name: nextBrand,
         priority_universities: nextPriority,
         require_student_lead_gate: nextLeadGate,
+        default_theme: nextDefaultTheme,
         updated_by: auth.session.email,
         updated_at: new Date().toISOString(),
       },
@@ -118,7 +137,8 @@ export async function POST(req: NextRequest) {
       event:
         body.priorityUniversities !== undefined &&
         body.brandName === undefined &&
-        body.requireStudentLeadGate === undefined
+        body.requireStudentLeadGate === undefined &&
+        body.defaultTheme === undefined
           ? 'PRIORITY_UNIVERSITIES_UPDATED'
           : 'SITE_SETTINGS_UPDATED',
       severity: 'INFO',
@@ -130,6 +150,7 @@ export async function POST(req: NextRequest) {
         brandName: nextBrand,
         priorityCount: nextPriority.length,
         requireStudentLeadGate: nextLeadGate,
+        defaultTheme: nextDefaultTheme,
       },
     });
 
@@ -139,6 +160,7 @@ export async function POST(req: NextRequest) {
         brandName: nextBrand,
         priorityUniversities: nextPriority,
         requireStudentLeadGate: nextLeadGate,
+        defaultTheme: nextDefaultTheme,
       },
       { headers: { 'Cache-Control': 'no-store, private' } }
     );

@@ -91,9 +91,15 @@ export default function AdminLayout({
             <button
               onClick={toggleTheme}
               className="lg:hidden p-1.5 rounded-full bg-[#F5F5F7] dark:bg-[#1C1C1E] text-[#6E6E73] dark:text-[#A1A1A6] cursor-pointer"
-              title="Toggle appearance"
+              title={`Theme: ${theme === 'sterling' ? 'Sterling' : theme === 'dark' ? 'Dark' : 'Light'} (click to cycle)`}
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? (
+                <Moon className="w-4 h-4" />
+              ) : theme === 'sterling' ? (
+                <span className="inline-flex w-4 h-4 rounded-full bg-[#FFCC00] ring-2 ring-[#111111]/25" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
             </button>
 
             <button

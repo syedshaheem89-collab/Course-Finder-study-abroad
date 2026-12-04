@@ -54,7 +54,7 @@ const QUICK_GUIDE_LINKS = [
 ];
 
 export default function PublicNavbar() {
-  const { theme, toggleTheme, brandName } = useTheme();
+  const { theme, setTheme, toggleTheme, brandName } = useTheme();
   const pathname = usePathname();
   const [destMenuOpen, setDestMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -191,14 +191,54 @@ export default function PublicNavbar() {
             </Link>
           ) : null}
 
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} appearance`}
-            aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} appearance`}
+          <div
+            className="inline-flex items-center p-0.5 rounded-full bg-[#E5E5EA]/70 dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10"
+            role="group"
+            aria-label="Theme appearance"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              aria-pressed={theme === 'light'}
+              title="Light Theme"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                theme === 'light'
+                  ? 'bg-white text-[#1D1D1F] shadow-sm'
+                  : 'text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white'
+              }`}
+            >
+              <Sun className="w-3 h-3" />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              aria-pressed={theme === 'dark'}
+              title="Dark Theme"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                theme === 'dark'
+                  ? 'bg-[#1C1C1E] text-[#F5F5F7] shadow-sm'
+                  : 'text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white'
+              }`}
+            >
+              <Moon className="w-3 h-3" />
+              <span>Dark</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('sterling')}
+              aria-pressed={theme === 'sterling'}
+              title="Sterling Study Abroad Theme"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                theme === 'sterling'
+                  ? 'bg-[#FFCC00] text-[#111111] shadow-sm font-semibold'
+                  : 'text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white'
+              }`}
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B00] ring-1 ring-[#111111]/20" />
+              <span>Sterling</span>
+            </button>
+          </div>
 
           <Link
             href="/enquiry"
@@ -222,9 +262,16 @@ export default function PublicNavbar() {
             type="button"
             onClick={toggleTheme}
             className="p-2 rounded-full text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} appearance`}
+            aria-label={`Theme: ${theme}. Tap to switch theme`}
+            title={`Theme: ${theme === 'sterling' ? 'Sterling' : theme === 'dark' ? 'Dark' : 'Light'}`}
           >
-            {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+            {theme === 'dark' ? (
+              <Moon className="w-[18px] h-[18px]" />
+            ) : theme === 'sterling' ? (
+              <span className="inline-flex w-[18px] h-[18px] rounded-full bg-[#FFCC00] ring-2 ring-[#111111]/25" />
+            ) : (
+              <Sun className="w-[18px] h-[18px]" />
+            )}
           </button>
 
           <button
@@ -469,6 +516,50 @@ export default function PublicNavbar() {
               </div>
             </div>
           )}
+
+          <div className="pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[#86868B] block">
+              Appearance
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-medium border transition-all cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-white text-[#1D1D1F] border-black/20 shadow-sm'
+                    : 'bg-black/[0.03] dark:bg-white/5 text-[#6E6E73] dark:text-[#A1A1A6] border-transparent'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span>Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-medium border transition-all cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-[#1C1C1E] text-white border-white/25 shadow-sm'
+                    : 'bg-black/[0.03] dark:bg-white/5 text-[#6E6E73] dark:text-[#A1A1A6] border-transparent'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" />
+                <span>Dark</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('sterling')}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-semibold border transition-all cursor-pointer ${
+                  theme === 'sterling'
+                    ? 'bg-[#FFCC00] text-[#111111] border-[#111111]/25 shadow-sm'
+                    : 'bg-black/[0.03] dark:bg-white/5 text-[#6E6E73] dark:text-[#A1A1A6] border-transparent'
+                }`}
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B00]" />
+                <span>Sterling</span>
+              </button>
+            </div>
+          </div>
 
           <div className="pt-4 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between">
             {staffState.isStaff && !staffState.isAdmin ? (

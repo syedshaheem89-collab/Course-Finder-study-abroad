@@ -215,17 +215,20 @@ export default function AdminSidebar({ adminUser, onLogout }: AdminSidebarProps)
             </div>
           </div>
 
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-[#6E6E73] dark:text-[#A1A1A6] hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition-colors cursor-pointer ml-1"
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-full text-[#6E6E73] dark:text-[#A1A1A6] hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition-colors cursor-pointer ml-1"
+              title={`Theme: ${theme === 'sterling' ? 'Sterling' : theme === 'dark' ? 'Dark' : 'Light'} (click to switch)`}
+              aria-label={`Current theme ${theme}. Click to switch theme`}
+            >
+              {theme === 'dark' ? (
+                <Moon className="w-4 h-4" />
+              ) : theme === 'sterling' ? (
+                <span className="inline-flex w-4 h-4 rounded-full bg-[#FFCC00] ring-2 ring-[#111111]/25" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+            </button>
         </div>
 
         {/* Workspace Navigation */}

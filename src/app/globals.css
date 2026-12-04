@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant sterling (&:where(.sterling, .sterling *, [data-theme="sterling"], [data-theme="sterling"] *));
 
 /* ============================================================================
-   Apple Store / macOS Design System Tokens (Default Light + True Black Dark)
+   Apple Store / macOS Design System Tokens (Light + True Black Dark + Sterling)
    ============================================================================ */
 :root,
 html[data-theme='light'],
@@ -34,6 +35,24 @@ html.dark {
   --accent: #2997FF;
   --accent-hover: #40A9FF;
   --accent-link: #2997FF;
+}
+
+html[data-theme='sterling'],
+html.sterling {
+  --canvas-bg: #FAF7EE;
+  --surface-elevated: #FFFFFF;
+  --surface-subtle: #F4EFE0;
+  --border-subtle: rgba(17, 17, 17, 0.09);
+  --border-strong: rgba(17, 17, 17, 0.18);
+  --text-primary: #111111;
+  --text-secondary: #4A4A46;
+  --text-muted: #6E6A5E;
+  --accent: #FF3B00;
+  --accent-hover: #E03400;
+  --accent-link: #0B6B6B;
+  --sterling-gold: #FFCC00;
+  --sterling-teal: #12B5A6;
+  --sterling-teal-deep: #0B6B6B;
 }
 
 html,
@@ -225,4 +244,130 @@ input[type="range"].apple-slider::-moz-range-thumb {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(110, 110, 115, 0.55);
+}
+
+/* ============================================================================
+   Sterling Study Abroad Brand Theme (Gold #FFCC00 + Teal #12B5A6 + Flame #FF3B00)
+   ============================================================================ */
+html.sterling body {
+  background-color: var(--canvas-bg);
+  color: var(--text-primary);
+}
+
+html.sterling .min-h-screen.bg-\[\#F5F5F7\],
+html.sterling .bg-\[\#F5F5F7\] {
+  background-color: #FAF7EE;
+}
+
+html.sterling .bg-\[\#E5E5EA\]\/75,
+html.sterling .bg-\[\#E5E5EA\] {
+  background-color: #EFE9D5;
+}
+
+html.sterling header {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-top: 3px solid #FFCC00;
+  border-bottom-color: #EAE2CC;
+}
+
+html.sterling footer {
+  background-color: #FFCC00 !important;
+  color: #111111 !important;
+  border-top: 2px solid #111111 !important;
+}
+
+html.sterling footer h3,
+html.sterling footer summary,
+html.sterling footer p,
+html.sterling footer a,
+html.sterling footer span {
+  color: #111111;
+}
+
+html.sterling footer a:hover {
+  color: #0B6B6B !important;
+}
+
+html.sterling footer .text-\[\#86868B\] {
+  color: #2D2A1E !important;
+}
+
+html.sterling footer .border-black\/\[0\.08\],
+html.sterling footer .border-y {
+  border-color: rgba(17, 17, 17, 0.16) !important;
+}
+
+html.sterling .glass-panel,
+html.sterling .glass-card,
+html.sterling .apple-card {
+  border-color: #E7DFC8;
+  box-shadow: 0 4px 20px rgba(17, 17, 17, 0.04);
+}
+
+html.sterling .glass-card-hover:hover {
+  border-color: #FFCC00;
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
+}
+
+html.sterling .bg-\[\#0071E3\] {
+  background-color: #FF3B00;
+}
+
+html.sterling .bg-\[\#0071E3\]:hover,
+html.sterling .hover\:bg-\[\#0077ED\]:hover {
+  background-color: #E03400;
+}
+
+html.sterling .text-\[\#0066CC\],
+html.sterling .text-\[\#0071E3\] {
+  color: #0B6B6B;
+}
+
+html.sterling .hover\:text-\[\#0066CC\]:hover,
+html.sterling .hover\:text-\[\#0071E3\]:hover {
+  color: #FF3B00;
+}
+
+html.sterling .bg-\[\#EAF3FF\],
+html.sterling .bg-\[\#0071E3\]\/10 {
+  background-color: #E5F7F5;
+}
+
+html.sterling .bg-\[\#E8F8EE\] {
+  background-color: #E5F7F5;
+}
+
+html.sterling .text-\[\#1D7A39\] {
+  color: #0B6B6B;
+}
+
+html.sterling .bg-\[\#FFF4E5\] {
+  background-color: #FFF3BF;
+}
+
+html.sterling input[type="range"].apple-slider {
+  background: #E5DCB8;
+}
+
+html.sterling input[type="range"].apple-slider::-webkit-slider-thumb {
+  border-color: #FFCC00;
+  background: #FFFFFF;
+}
+
+html.sterling input[type="range"].apple-slider::-moz-range-thumb {
+  border-color: #FFCC00;
+  background: #FFFFFF;
+}
+
+html.sterling ::selection {
+  background: #FFCC00;
+  color: #111111;
+}
+
+.sterling-accent-bar {
+  display: none;
+}
+
+html.sterling .sterling-accent-bar {
+  display: block;
 }

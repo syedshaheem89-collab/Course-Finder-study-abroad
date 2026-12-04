@@ -38,9 +38,17 @@ import { useTheme } from '@/components/theme-provider';
 type AdminTab = 'overview' | 'leads' | 'analytics' | 'priority' | 'rules' | 'ingestion' | 'courses' | 'security';
 
 function AdminDashboardContent() {
-  const { theme, requireStudentLeadGate, setRequireStudentLeadGate } = useTheme();
+  const {
+    theme,
+    defaultTheme,
+    setDefaultTheme,
+    requireStudentLeadGate,
+    setRequireStudentLeadGate,
+  } = useTheme();
   const [togglingGate, setTogglingGate] = useState(false);
   const [gateSavedState, setGateSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
+  const [savingDefaultTheme, setSavingDefaultTheme] = useState(false);
+  const [themeSavedState, setThemeSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -221,6 +229,70 @@ function AdminDashboardContent() {
                   }`}
                 />
               </button>
+            </div>
+          </div>
+
+          {/* Default Website Theme Card */}
+          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/10 p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  Default Website Theme
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  Default: {defaultTheme === 'sterling' ? 'Sterling Brand' : defaultTheme === 'dark' ? 'Dark' : 'Light'}
+                </span>
+                {themeSavedState === 'saved' && (
+                  <span className="text-[11px] font-medium text-[#1D7A39] dark:text-[#34C759]">
+                    · Saved
+                  </span>
+                )}
+                {themeSavedState === 'error' && (
+                  <span className="text-[11px] font-medium text-[#FF3B30]">
+                    · Save failed
+                  </span>
+                )}
+              </div>
+              <p className="text-[12px] text-[#6E6E73] dark:text-[#A1A1A6]">
+                Choose the default look new visitors see when opening the course finder (visitors can still switch Light, Dark, or Sterling in the header).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 shrink-0">
+              {([
+                { id: 'light', label: 'Light', swatch: 'bg-[#F5F5F7] border-[#0071E3]' },
+                { id: 'dark', label: 'Dark', swatch: 'bg-[#111111] border-[#2997FF]' },
+                { id: 'sterling', label: 'Sterling', swatch: 'bg-[#FFCC00] border-[#FF3B00]' },
+              ] as const).map((opt) => {
+                const active = defaultTheme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={savingDefaultTheme}
+                    onClick={async () => {
+                      if (savingDefaultTheme) return;
+                      setSavingDefaultTheme(true);
+                      const ok = await setDefaultTheme(opt.id);
+                      setThemeSavedState(ok ? 'saved' : 'error');
+                      setTimeout(() => setThemeSavedState('idle'), 3000);
+                      setSavingDefaultTheme(false);
+                    }}
+                    className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-[12px] font-semibold border transition-all cursor-pointer disabled:opacity-50 ${
+                      active
+                        ? opt.id === 'sterling'
+                          ? 'bg-[#FFCC00] text-[#111111] border-[#111111]/30 shadow-sm'
+                          : opt.id === 'dark'
+                          ? 'bg-[#1C1C1E] text-white border-white/30 shadow-sm'
+                          : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#0071E3] shadow-sm'
+                        : 'bg-transparent text-[#6E6E73] dark:text-[#A1A1A6] border-black/10 dark:border-white/10 hover:border-black/25 dark:hover:border-white/25'
+                    }`}
+                  >
+                    <span className={`w-3 h-3 rounded-full border-2 ${opt.swatch}`} />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

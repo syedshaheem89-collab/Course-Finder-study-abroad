@@ -2,11 +2,18 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type Theme = 'dark' | 'light';
+export type Theme = 'light' | 'dark' | 'sterling';
+
+function isValidTheme(val: unknown): val is Theme {
+  return val === 'light' || val === 'dark' || val === 'sterling';
+}
 
 interface ThemeContextType {
   theme: Theme;
+  setTheme: (next: Theme) => void;
   toggleTheme: () => void;
+  defaultTheme: Theme;
+  setDefaultTheme: (next: Theme) => Promise<boolean>;
   brandName: string;
   setBrandName: (name: string) => Promise<boolean>;
   requireStudentLeadGate: boolean;
@@ -14,8 +21,11 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'light',
+  theme: 'sterling',
+  setTheme: () => {},
   toggleTheme: () => {},
+  defaultTheme: 'sterling',
+  setDefaultTheme: async () => false,
   brandName: 'Orbis',
   setBrandName: async () => false,
   requireStudentLeadGate: false,
@@ -23,7 +33,8 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('sterling');
+  const [defaultTheme, setDefaultThemeState] = useState<Theme>('sterling');
   const [brandName, setBrandNameState] = useState<string>('Orbis');
   const [requireStudentLeadGate, setRequireStudentLeadGateState] = useState<boolean>(false);
 
@@ -46,20 +57,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const applyThemeToDOM = (t: Theme) => {
     const root = document.documentElement;
     root.setAttribute('data-theme', t);
-    if (t === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else {
-      root.classList.add('light');
-      root.classList.remove('dark');
-    }
+    root.classList.remove('light', 'dark', 'sterling');
+    root.classList.add(t);
   };
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('study_abroad_theme_v2') as Theme | null;
-    const initial: Theme = savedTheme === 'dark' ? 'dark' : 'light';
-    setTheme(initial);
+    let urlTheme: Theme | null = null;
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const qTheme = qs.get('theme')?.toLowerCase();
+      if (isValidTheme(qTheme)) {
+        urlTheme = qTheme;
+      }
+    } catch {
+      // Ignore query errors
+    }
+
+    const savedThemeRaw = localStorage.getItem('study_abroad_theme_v2');
+    const savedTheme: Theme | null = isValidTheme(savedThemeRaw) ? savedThemeRaw : null;
+    const initial: Theme = urlTheme || savedTheme || 'sterling';
+
+    setThemeState(initial);
     applyThemeToDOM(initial);
+    if (urlTheme) {
+      localStorage.setItem('study_abroad_theme_v2', urlTheme);
+    }
 
     const savedBrand = localStorage.getItem('study_abroad_brand_name_v2');
     if (savedBrand) {
@@ -79,15 +101,55 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         if (d?.success && typeof d.requireStudentLeadGate === 'boolean') {
           setRequireStudentLeadGateState(d.requireStudentLeadGate);
         }
+        if (d?.success && isValidTheme(d.defaultTheme)) {
+          setDefaultThemeState(d.defaultTheme);
+          if (!urlTheme && !savedTheme) {
+            setThemeState(d.defaultTheme);
+            applyThemeToDOM(d.defaultTheme);
+          }
+        }
       })
       .catch(() => {});
   }, []);
 
-  const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    localStorage.setItem('study_abroad_theme_v2', next);
+  const setTheme = (next: Theme) => {
+    setThemeState(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('study_abroad_theme_v2', next);
+    }
     applyThemeToDOM(next);
+  };
+
+  const toggleTheme = () => {
+    const order: Theme[] = ['light', 'dark', 'sterling'];
+    const idx = order.indexOf(theme);
+    const next = order[(idx + 1) % order.length];
+    setTheme(next);
+  };
+
+  const setDefaultTheme = async (next: Theme): Promise<boolean> => {
+    const prevDefault = defaultTheme;
+    setDefaultThemeState(next);
+    setTheme(next);
+    try {
+      const res = await fetch('/api/site-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ defaultTheme: next }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success) {
+        if (isValidTheme(data.defaultTheme)) {
+          setDefaultThemeState(data.defaultTheme);
+        }
+        return true;
+      }
+      setDefaultThemeState(prevDefault);
+      return false;
+    } catch {
+      setDefaultThemeState(prevDefault);
+      return false;
+    }
   };
 
   const setBrandName = async (name: string): Promise<boolean> => {
@@ -137,7 +199,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider
       value={{
         theme,
+        setTheme,
         toggleTheme,
+        defaultTheme,
+        setDefaultTheme,
         brandName,
         setBrandName,
         requireStudentLeadGate,

@@ -131,7 +131,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="light" data-theme="light" suppressHydrationWarning>
+    <html lang="en" className="sterling" data-theme="sterling" suppressHydrationWarning>
       <body className="antialiased selection:bg-[#0071E3] selection:text-white">
         <script
           type="application/ld+json"
